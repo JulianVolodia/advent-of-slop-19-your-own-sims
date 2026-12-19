@@ -1,5 +1,16 @@
 import { toScreen, type Camera } from './iso';
-import { COLS, ROWS, isSea, isWalkable, PROPS, shoreRow, type Cell, type Prop, type Ship } from './world';
+import {
+  COLS,
+  ROWS,
+  isSea,
+  isWalkable,
+  PROPS,
+  shipAlpha,
+  shoreRow,
+  type Cell,
+  type Prop,
+  type Ship,
+} from './world';
 import type { Sim } from './sim';
 
 export interface Scene {
@@ -141,6 +152,9 @@ function drawHover(ctx: CanvasRenderingContext2D, cell: Cell, cam: Camera): void
 }
 
 function drawShip(ctx: CanvasRenderingContext2D, ship: Ship, cam: Camera): void {
+  const alpha = shipAlpha(ship.x);
+  if (alpha <= 0) return;
+  ctx.globalAlpha = alpha;
   const p = toScreen(ship.x, ship.y, cam);
   const k = cam.scale * (0.7 + ship.y * 0.08);
   const dir = ship.speed >= 0 ? 1 : -1;
@@ -192,6 +206,7 @@ function drawShip(ctx: CanvasRenderingContext2D, ship: Ship, cam: Camera): void 
     box(-22, -16, 12, 16, ship.accent);
     box(-8, -16, 12, 16, '#f3f0e6');
   }
+  ctx.globalAlpha = 1;
 }
 
 function drawProp(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera, time: number): void {

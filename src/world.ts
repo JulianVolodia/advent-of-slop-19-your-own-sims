@@ -112,7 +112,12 @@ export function createShips(): Ship[] {
 export function updateShips(ships: Ship[], dt: number): void {
   for (const s of ships) {
     s.x += s.speed * dt;
-    if (s.x > COLS + 5) s.x = -5;
-    if (s.x < -5) s.x = COLS + 5;
+    if (s.x > COLS) s.x -= COLS;
+    else if (s.x < 0) s.x += COLS;
   }
+}
+
+/** Ships fade in and out over the last two tiles at each end of the bay, so none sails off the water. */
+export function shipAlpha(x: number): number {
+  return Math.min(1, Math.max(0, Math.min(x, COLS - x) / 2));
 }
