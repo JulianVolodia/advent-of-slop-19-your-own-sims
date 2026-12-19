@@ -3,14 +3,79 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Advent of AI Slop entry</title>
-    <meta name="description" content="Made for Advent of AI Slop, December 2026." />
+    <link rel="icon" href="data:," />
+    <title>Your own Sims</title>
+    <meta name="description" content="A walk on a beach bay, a lounger and the ships on the horizon. Made for Advent of AI Slop, December 2026." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="My Advent of AI Slop entry" />
-    <meta property="og:description" content="Made for Advent of AI Slop, December 2026." />
+    <meta property="og:title" content="Your own Sims" />
+    <meta property="og:description" content="A walk on a beach bay, a lounger and the ships on the horizon. Made for Advent of AI Slop, December 2026." />
     <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:image" content="%VITE_SITE_URL%/preview.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #d6f1ff;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        touch-action: none;
+      }
+      .hud {
+        position: fixed;
+        top: 1rem;
+        left: 1rem;
+        width: 16rem;
+        font: 600 0.85rem/1.3 system-ui, sans-serif;
+        color: #12343b;
+        pointer-events: none;
+      }
+      .need {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0.3rem 0;
+      }
+      .need span {
+        width: 3.5rem;
+      }
+      .track {
+        flex: 1;
+        height: 0.6rem;
+        background: rgba(255, 255, 255, 0.6);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .track i {
+        display: block;
+        height: 100%;
+        width: 50%;
+        background: #3ddc5c;
+      }
+      .mood {
+        margin: 0.6rem 0 0;
+      }
+      .hint {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        margin: 0;
+        width: 22rem;
+        font: 500 0.8rem/1.3 system-ui, sans-serif;
+        color: #12343b;
+        opacity: 0.85;
+      }
+    </style>
     <script type="module" src="./src/badge.ts"></script>
     <script type="module" src="./src/main.ts"></script>
   </head>
