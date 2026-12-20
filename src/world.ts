@@ -27,7 +27,7 @@ export const PROPS: readonly Prop[] = [
   { kind: 'lounger', i: 10, j: 12 },
   { kind: 'umbrella', i: 15, j: 12 },
   { kind: 'lounger', i: 15, j: 13 },
-  { kind: 'luneta', i: 21, j: 10 },
+  { kind: 'luneta', i: 22, j: 9 },
   { kind: 'bar', i: 3, j: 14 },
   { kind: 'toilet', i: 23, j: 15 },
 ];
