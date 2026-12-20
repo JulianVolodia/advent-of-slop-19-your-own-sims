@@ -1,7 +1,7 @@
 import { HALF_H, HALF_W, toWorld, type Camera } from './iso';
 import { moodText, Sim, type Needs } from './sim';
 import { draw, type Scene } from './render';
-import { COLS, ROWS, createShips, isWalkable, propAt, shipAlpha, updateShips, type Cell } from './world';
+import { COLS, ROWS, createShips, destinationAt, shipAlpha, updateShips, type Destination } from './world';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -38,23 +38,20 @@ function fit(): void {
   };
 }
 
-function cellAt(e: PointerEvent): Cell | null {
+function destinationAtPointer(e: PointerEvent): Destination | null {
   const rect = canvas.getBoundingClientRect();
   const w = toWorld(e.clientX - rect.left, e.clientY - rect.top, cam);
-  const cell = { i: Math.floor(w.x), j: Math.floor(w.y) };
-  return isWalkable(cell.i, cell.j) ? cell : null;
+  return destinationAt(Math.floor(w.x), Math.floor(w.y));
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  const cell = cellAt(e);
-  if (cell === null) return;
-  const prop = propAt(cell.i, cell.j);
-  const action = prop?.kind === 'lounger' || prop?.kind === 'telescope' ? prop : null;
-  sim.goTo(cell, action);
+  const dest = destinationAtPointer(e);
+  if (dest === null) return;
+  sim.goTo(dest.stand, dest.prop);
 });
 
 canvas.addEventListener('pointermove', (e) => {
-  scene.hover = cellAt(e);
+  scene.hover = destinationAtPointer(e)?.stand ?? null;
 });
 
 canvas.addEventListener('pointerleave', () => {
@@ -92,6 +89,8 @@ function buildHud(): { root: HTMLElement; bars: Map<keyof Needs, HTMLElement>; m
     ['relax', 'Relax'],
     ['fun', 'Fun'],
     ['energy', 'Energy'],
+    ['food', 'Food'],
+    ['bladder', 'Bladder'],
   ] as const) {
     const row = document.createElement('div');
     row.className = 'need';
@@ -110,7 +109,7 @@ function buildHud(): { root: HTMLElement; bars: Map<keyof Needs, HTMLElement>; m
   const hint = document.createElement('p');
   hint.className = 'hint';
   hint.textContent =
-    'Click the sand to walk. Click a lounger to lie down, or the telescope to look at the ships.';
+    'Click the sand to walk. Lounger: lie down. Luneta: look at the ships. Bar: eat. Toilet: go.';
   root.append(mood, hint);
   return { root, bars, mood };
 }

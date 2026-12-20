@@ -7,7 +7,7 @@ export interface Cell {
 export const COLS = 26;
 export const ROWS = 18;
 
-export type PropKind = 'palm' | 'umbrella' | 'lounger' | 'telescope';
+export type PropKind = 'palm' | 'umbrella' | 'lounger' | 'luneta' | 'bar' | 'toilet';
 
 export interface Prop {
   kind: PropKind;
@@ -15,7 +15,9 @@ export interface Prop {
   j: number;
 }
 
-/** Palms and umbrellas block the way. Loungers and the telescope are places the Sim can go to and use. */
+/** Props the Sim goes to and uses. Palms and umbrellas are decoration; the bar and the toilet are solid buildings. */
+export const ACTION_KINDS: readonly PropKind[] = ['lounger', 'luneta', 'bar', 'toilet'];
+
 export const PROPS: readonly Prop[] = [
   { kind: 'palm', i: 3, j: 11 },
   { kind: 'palm', i: 22, j: 12 },
@@ -25,7 +27,9 @@ export const PROPS: readonly Prop[] = [
   { kind: 'lounger', i: 10, j: 12 },
   { kind: 'umbrella', i: 15, j: 12 },
   { kind: 'lounger', i: 15, j: 13 },
-  { kind: 'telescope', i: 21, j: 10 },
+  { kind: 'luneta', i: 21, j: 10 },
+  { kind: 'bar', i: 3, j: 14 },
+  { kind: 'toilet', i: 23, j: 15 },
 ];
 
 /**
@@ -45,7 +49,9 @@ export function isSea(i: number, j: number): boolean {
 }
 
 function blocked(i: number, j: number): boolean {
-  return PROPS.some((p) => p.i === i && p.j === j && (p.kind === 'palm' || p.kind === 'umbrella'));
+  return PROPS.some(
+    (p) => p.i === i && p.j === j && (p.kind === 'palm' || p.kind === 'umbrella' || p.kind === 'bar' || p.kind === 'toilet'),
+  );
 }
 
 export function isWalkable(i: number, j: number): boolean {
@@ -54,6 +60,34 @@ export function isWalkable(i: number, j: number): boolean {
 
 export function propAt(i: number, j: number): Prop | undefined {
   return PROPS.find((p) => p.i === i && p.j === j);
+}
+
+/** The walkable tile the Sim stands on to use a prop: the prop's own tile, or a free tile next to a building. */
+export function standCell(prop: Prop): Cell | null {
+  if (isWalkable(prop.i, prop.j)) return { i: prop.i, j: prop.j };
+  for (const [di, dj] of [
+    [0, 1],
+    [1, 0],
+    [-1, 0],
+    [0, -1],
+  ] as const) {
+    if (isWalkable(prop.i + di, prop.j + dj)) return { i: prop.i + di, j: prop.j + dj };
+  }
+  return null;
+}
+
+export interface Destination {
+  stand: Cell;
+  prop: Prop | null;
+}
+
+/** Where a click on a tile sends the Sim, or null if the click does nothing. */
+export function destinationAt(i: number, j: number): Destination | null {
+  const prop = propAt(i, j);
+  if (prop === undefined) return isWalkable(i, j) ? { stand: { i, j }, prop: null } : null;
+  if (!ACTION_KINDS.includes(prop.kind)) return null;
+  const stand = standCell(prop);
+  return stand === null ? null : { stand, prop };
 }
 
 /** Breadth-first search over walkable tiles. Returns the tiles to step on, excluding the start. */

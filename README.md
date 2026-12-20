@@ -6,9 +6,10 @@ of a school, a café or some exotic place."
 This one is a beach bay. There are no hazards: a Sim walks on the sand, lies on a lounger and looks at the ships
 sailing across the bay.
 
-Controls: click the sand to walk. Click a lounger to lie down and watch the ships, or click the telescope to look at
-them through it. Three needs, Relax, Fun and Energy, change while the Sim walks, lies down or watches. The sun goes
-down slowly over the bay and comes back up.
+Controls: click the sand to walk. Click a lounger to lie down and watch the ships. Click the luneta (a handheld
+spyglass) to look at them through it. Click the beach bar on the left to eat a snack, or the toilet at the bottom of
+the bay to use it. Five needs, Relax, Fun, Energy, Food and Bladder, change with what the Sim does. The sun goes down
+slowly over the bay and comes back up.
 
 ## Sources
 

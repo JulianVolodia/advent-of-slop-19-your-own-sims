@@ -76,8 +76,8 @@ export function draw(
 }
 
 function depthOf(prop: Prop): number {
-  // Flat things (loungers, the telescope's foot) sit under anything standing on the same tile.
-  return prop.kind === 'lounger' || prop.kind === 'telescope' ? prop.i + prop.j + 0.2 : prop.i + prop.j + 1;
+  // Flat things (loungers, the luneta's foot) sit under anything standing on the same tile.
+  return prop.kind === 'lounger' || prop.kind === 'luneta' ? prop.i + prop.j + 0.2 : prop.i + prop.j + 1;
 }
 
 function drawSky(ctx: CanvasRenderingContext2D, time: number, w: number, h: number): void {
@@ -217,9 +217,84 @@ function drawProp(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera, time: 
       return drawUmbrella(ctx, prop, cam);
     case 'lounger':
       return drawLounger(ctx, prop, cam);
-    case 'telescope':
-      return drawTelescope(ctx, prop, cam);
+    case 'luneta':
+      return drawLuneta(ctx, prop, cam);
+    case 'bar':
+      return drawBar(ctx, prop, cam);
+    case 'toilet':
+      return drawToilet(ctx, prop, cam);
   }
+}
+
+/** A box on a tile, drawn with its top and the two faces that look towards the viewer. */
+function drawBox(
+  ctx: CanvasRenderingContext2D,
+  prop: Prop,
+  cam: Camera,
+  u0: number,
+  v0: number,
+  u1: number,
+  v1: number,
+  height: number,
+  colors: { top: string; right: string; left: string },
+): void {
+  const s = cam.scale;
+  const at = (u: number, v: number, h: number): { x: number; y: number } => {
+    const p = toScreen(prop.i + u, prop.j + v, cam);
+    return { x: p.x, y: p.y - h * s };
+  };
+  const face = (pts: { x: number; y: number }[], color: string): void => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0]!.x, pts[0]!.y);
+    for (const p of pts.slice(1)) ctx.lineTo(p.x, p.y);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  // Right face (at u1), then left face (at v1), then the roof.
+  face([at(u1, v0, 0), at(u1, v1, 0), at(u1, v1, height), at(u1, v0, height)], colors.right);
+  face([at(u0, v1, 0), at(u1, v1, 0), at(u1, v1, height), at(u0, v1, height)], colors.left);
+  face([at(u0, v0, height), at(u1, v0, height), at(u1, v1, height), at(u0, v1, height)], colors.top);
+}
+
+function drawBar(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): void {
+  const s = cam.scale;
+  // Wooden hut with a green thatched roof and a counter on the sand side.
+  drawBox(ctx, prop, cam, 0.05, 0.05, 0.95, 0.95, 30 * s, {
+    top: '#2a9d8f',
+    right: '#c98a4b',
+    left: '#a86f36',
+  });
+  drawBox(ctx, prop, cam, 0.2, 0.95, 0.8, 1.12, 12 * s, {
+    top: '#f1e3c4',
+    right: '#e4cfa0',
+    left: '#d4bb85',
+  });
+  const sign = toScreen(prop.i + 0.5, prop.j + 0.5, cam);
+  ctx.fillStyle = '#fff7e8';
+  ctx.beginPath();
+  ctx.arc(sign.x, sign.y - 42 * s, 5 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawToilet(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): void {
+  const s = cam.scale;
+  // White cabin with a blue roof and a blue door on the viewer's side.
+  drawBox(ctx, prop, cam, 0.1, 0.1, 0.9, 0.9, 34 * s, {
+    top: '#3a7bd5',
+    right: '#f1f5f9',
+    left: '#dbe3ec',
+  });
+  const a = toScreen(prop.i + 0.35, prop.j + 0.9, cam);
+  const b = toScreen(prop.i + 0.55, prop.j + 0.9, cam);
+  ctx.fillStyle = '#3a7bd5';
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.lineTo(b.x, b.y - 22 * s);
+  ctx.lineTo(a.x, a.y - 22 * s);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawPalm(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera, time: number): void {
@@ -325,18 +400,22 @@ function drawLounger(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): vo
   }
 }
 
-function drawTelescope(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): void {
+/** A luneta: a handheld spyglass with brass bands, on a single post with a round foot. */
+function drawLuneta(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): void {
   const s = cam.scale;
   const base = toScreen(prop.i + 0.5, prop.j + 0.5, cam);
-  const top = { x: base.x, y: base.y - 30 * s };
-  ctx.strokeStyle = '#6b4f2a';
-  ctx.lineWidth = 2.5 * s;
+  const top = { x: base.x, y: base.y - 26 * s };
+  ctx.fillStyle = '#6b4f2a';
   ctx.beginPath();
-  ctx.moveTo(base.x - 10 * s, base.y);
+  ctx.ellipse(base.x, base.y, 7 * s, 3 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#6b4f2a';
+  ctx.lineWidth = 3 * s;
+  ctx.beginPath();
+  ctx.moveTo(base.x, base.y);
   ctx.lineTo(top.x, top.y);
-  ctx.lineTo(base.x + 10 * s, base.y);
   ctx.stroke();
-  const end = { x: top.x + 16 * s, y: top.y - 14 * s };
+  const end = { x: top.x + 14 * s, y: top.y - 12 * s };
   ctx.strokeStyle = '#3a4a5c';
   ctx.lineWidth = 6 * s;
   ctx.lineCap = 'round';
@@ -344,6 +423,16 @@ function drawTelescope(ctx: CanvasRenderingContext2D, prop: Prop, cam: Camera): 
   ctx.moveTo(top.x, top.y);
   ctx.lineTo(end.x, end.y);
   ctx.stroke();
+  ctx.strokeStyle = '#d4a017';
+  ctx.lineWidth = 2 * s;
+  for (const t of [0.35, 0.7]) {
+    const bx = top.x + (end.x - top.x) * t;
+    const by = top.y + (end.y - top.y) * t;
+    ctx.beginPath();
+    ctx.moveTo(bx - 2 * s, by + 3 * s);
+    ctx.lineTo(bx + 2 * s, by - 3 * s);
+    ctx.stroke();
+  }
   ctx.lineCap = 'butt';
   ctx.fillStyle = '#9ee6ff';
   ctx.beginPath();
