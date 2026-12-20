@@ -12,8 +12,8 @@ export interface Needs {
 }
 
 const WALK_SPEED = 2.8; // tiles per second
-const EAT_TIME = 6; // seconds at the bar
-const TOILET_TIME = 5; // seconds in the toilet
+const EAT_TIME = 3; // seconds at the bar
+const TOILET_TIME = 3; // seconds in the toilet
 
 function clamp(v: number): number {
   return Math.min(100, Math.max(0, v));
@@ -58,11 +58,12 @@ export class Sim {
     const lying = m === 'lying';
     const looking = m === 'looking';
     const walking = m === 'walking';
-    n.relax = clamp(n.relax + (lying ? 5 : -0.25) * dt);
-    n.fun = clamp(n.fun + ((looking ? 9 : 0) + (lying || looking ? 0.8 * shipsInView : 0) - 0.35) * dt);
-    n.energy = clamp(n.energy + (lying ? 3 : walking ? -0.6 : 0) * dt);
-    n.food = clamp(n.food + (m === 'eating' ? 16 : -0.5) * dt);
-    n.bladder = clamp(n.bladder + (m === 'toilet' ? 40 : -0.6) * dt);
+    // Needs fall slowly, so one round of the bay can top them all up before any drops below 99.
+    n.relax = clamp(n.relax + (lying ? 12 : -0.03) * dt);
+    n.fun = clamp(n.fun + ((looking ? 12 : 0) + (lying || looking ? 0.8 * shipsInView : 0) - 0.03) * dt);
+    n.energy = clamp(n.energy + (lying ? 8 : walking ? -0.1 : 0) * dt);
+    n.food = clamp(n.food + (m === 'eating' ? 40 : -0.02) * dt);
+    n.bladder = clamp(n.bladder + (m === 'toilet' ? 50 : -0.02) * dt);
   }
 
   private walk(dt: number): void {

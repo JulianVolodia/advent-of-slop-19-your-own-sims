@@ -65,6 +65,45 @@
       .mood {
         margin: 0.6rem 0 0;
       }
+      .splash {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(12, 44, 62, 0.72);
+      }
+      .splash[hidden] {
+        display: none;
+      }
+      .card {
+        max-width: 30rem;
+        padding: 2rem;
+        border-radius: 1rem;
+        background: #fff7e8;
+        color: #12343b;
+        font: 500 1rem/1.5 system-ui, sans-serif;
+        box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.3);
+      }
+      .card h2 {
+        margin: 0 0 0.75rem;
+        font-size: 1.8rem;
+      }
+      .card p {
+        margin: 0.5rem 0;
+      }
+      .card button {
+        margin-top: 1rem;
+        padding: 0.6rem 1.2rem;
+        border: 0;
+        border-radius: 999px;
+        background: #3ddc5c;
+        color: #0d3b1e;
+        font: 700 1rem system-ui, sans-serif;
+        cursor: pointer;
+      }
       .hint {
         position: fixed;
         left: 1rem;

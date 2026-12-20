@@ -9,7 +9,11 @@ sailing across the bay.
 Controls: click the sand to walk. Click a lounger to lie down and watch the ships. Click the luneta (a handheld
 spyglass) to look at them through it. Click the beach bar on the left to eat a snack, or the toilet at the bottom of
 the bay to use it. Five needs, Relax, Fun, Energy, Food and Bladder, change with what the Sim does. The sun goes down
-slowly over the bay and comes back up.
+slowly over the bay and comes back up. A need turns yellow below 50% and red below 20%.
+
+Endings: if all five needs reach 99% at the same time, the Sim is happy and a splash screen wishes you well: water,
+exercise, a Happy New Year and a merry Christmas Eve. If any need reaches 0%, the game ends with "hmm... czy może być
+inne zakończenie?" Either way, "Play again" starts over.
 
 ## Sources
 
