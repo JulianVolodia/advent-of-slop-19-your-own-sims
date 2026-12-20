@@ -1,7 +1,7 @@
 import { HALF_H, HALF_W, toWorld, type Camera } from './iso';
 import { moodText, Sim, type Needs } from './sim';
 import { draw, type Scene } from './render';
-import { COLS, ROWS, createShips, isWalkable, propAt, updateShips, type Cell } from './world';
+import { COLS, ROWS, createShips, isWalkable, propAt, shipAlpha, updateShips, type Cell } from './world';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (app === null) throw new Error('Missing #app in index.html');
@@ -73,7 +73,8 @@ function frame(now: number): void {
   time += dt;
 
   updateShips(ships, dt);
-  const shipsInView = ships.filter((s) => s.x >= 0 && s.x <= COLS).length;
+  // Only ships well inside the bay count as seen, not the ones fading in or out at its ends.
+  const shipsInView = ships.filter((s) => shipAlpha(s.x) > 0.5).length;
   sim.update(dt, shipsInView);
 
   draw(ctx, cam, scene, time, width, height);
